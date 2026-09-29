@@ -21,4 +21,17 @@ export default defineConfig(({ mode }) => ({
     // Prevent "invalid hook call" / dispatcher null errors by ensuring a single React instance
     dedupe: ["react", "react-dom"],
   },
+  build: {
+    target: "esnext",
+    minify: "esbuild",
+    cssMinify: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom", "react-router-dom"],
+          icons: ["lucide-react"],
+        },
+      },
+    },
+  },
 }));
