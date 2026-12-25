@@ -81,7 +81,7 @@ const ResumePanel = () => {
 
       <div className="space-y-3 text-[15px] text-[#ceced2] leading-relaxed border-t border-[#242426] pt-5">
         <p>
-          I am an iOS &amp; macOS developer, and I massively value the Swift ecosystem. My open source work has been primarily in the{" "}
+          I am an iOS &amp; macOS developer, open for interesting projects. My open source work has been primarily in the{" "}
           <a
             href="https://xmpp.org"
             target="_blank"
@@ -157,9 +157,9 @@ const ResumePanel = () => {
           <a
             key={email}
             href={`mailto:${email}`}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#1c1c1e] border border-[#2c2c2e] text-[#ceced2] hover:text-[#2997ff] hover:border-[#2997ff]/40 transition-colors"
+            className="email-silver-shine flex items-center gap-1.5 px-3.5 py-1.5 rounded-[6px]"
           >
-            <Mail className="w-3.5 h-3.5 text-[#86868b]" /> {email}
+            <Mail className="w-3.5 h-3.5 text-[#f1f5f9]" /> {email}
           </a>
         ))}
       </div>
@@ -569,21 +569,34 @@ const ContactPanel = () => (
   <div className="space-y-4">
     <p className="text-xs text-[#86868b]">Open to collaboration — reach out anytime.</p>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      {socialLinks.map((link) => (
-        <a
-          key={link.id}
-          href={link.url}
-          target={link.id === "email" ? undefined : "_blank"}
-          rel={link.id === "email" ? undefined : "noopener noreferrer"}
-          className="flex items-center gap-3 p-3 rounded-lg border border-[#242426] bg-[#161617] hover:border-[#2997ff]/50 hover:bg-[#1c1c1e] transition-colors"
-        >
-          <span className="text-[#86868b]">{socialIcon(link.id)}</span>
-          <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#2997ff]">{link.name}</div>
-            <div className="text-[11px] text-[#86868b] truncate">{link.handle}</div>
-          </div>
-        </a>
-      ))}
+      {socialLinks.map((link) => {
+        const isEmail = link.id === "email";
+        return (
+          <a
+            key={link.id}
+            href={link.url}
+            target={isEmail ? undefined : "_blank"}
+            rel={isEmail ? undefined : "noopener noreferrer"}
+            className={
+              isEmail
+                ? "email-silver-shine flex items-center gap-3 p-3 rounded-lg"
+                : "flex items-center gap-3 p-3 rounded-lg border border-[#242426] bg-[#161617] hover:border-[#2997ff]/50 hover:bg-[#1c1c1e] transition-colors"
+            }
+          >
+            <span className={isEmail ? "text-[#f1f5f9]" : "text-[#86868b]"}>
+              {socialIcon(link.id)}
+            </span>
+            <div className="min-w-0">
+              <div className={`text-xs font-semibold ${isEmail ? "text-[#f8fafc]" : "text-[#2997ff]"}`}>
+                {link.name}
+              </div>
+              <div className={`text-[11px] truncate ${isEmail ? "text-[#e2e8f0]" : "text-[#86868b]"}`}>
+                {link.handle}
+              </div>
+            </div>
+          </a>
+        );
+      })}
     </div>
   </div>
 );

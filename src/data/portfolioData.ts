@@ -73,7 +73,7 @@ export interface SocialLink {
 export const profile = {
   name: "Vaidik",
   frameworkTag: "Framework",
-  tagline: "I am an iOS & macOS developer, and I massively value the Swift ecosystem.",
+  tagline: "I am an iOS & macOS developer, open for interesting projects.",
   platforms: [
     "iOS 17.0+",
     "iPadOS 17.0+",

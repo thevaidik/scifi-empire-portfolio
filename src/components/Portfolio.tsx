@@ -376,7 +376,7 @@ const Portfolio = () => {
                 Vaidik
               </h1>
               <p className="text-lg sm:text-[20px] text-[#ceced2] leading-relaxed font-normal">
-                I am an iOS & macOS developer, and I massively value the Swift ecosystem.
+                I am an iOS & macOS developer, open for interesting projects.
               </p>
             </div>
 
@@ -399,9 +399,9 @@ const Portfolio = () => {
             <div className="flex items-center gap-3 mt-6 flex-wrap text-xs">
               <a
                 href="mailto:vaidik50000@gmail.com"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#1c1c1e] border border-[#2c2c2e] text-[#ceced2] hover:text-[#2997ff] hover:border-[#2997ff]/40 transition-colors"
+                className="email-silver-shine flex items-center gap-1.5 px-3.5 py-1.5 rounded-[6px]"
               >
-                <Mail className="w-3.5 h-3.5 text-[#86868b]" /> vaidik50000@gmail.com
+                <Mail className="w-3.5 h-3.5 text-[#f1f5f9]" /> vaidik50000@gmail.com
               </a>
               <a
                 href="https://linkedin.com/in/vaidikxx"
@@ -429,7 +429,7 @@ const Portfolio = () => {
             </h2>
             <div className="space-y-4 text-[16px] text-[#ceced2] leading-relaxed">
               <p>
-                I am an iOS & macOS developer, and I massively value the Swift ecosystem. My open source work has been primarily in the{" "}
+                I am an iOS & macOS developer, open for interesting projects. My open source work has been primarily in the{" "}
                 <a
                   href="https://xmpp.org"
                   target="_blank"
@@ -927,18 +927,29 @@ const Portfolio = () => {
                 { name: "LinkedIn", url: "https://linkedin.com/in/vaidikxx", icon: <Linkedin size={14} /> },
                 { name: "Medium", url: "https://medium.com/@thevaidik", icon: <BookOpen size={14} /> },
                 { name: "Email", url: "mailto:vaidik50000@gmail.com", icon: <Mail size={14} /> },
-              ].map((link) => (
-                <a
-                  key={link.name}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 p-3 rounded-lg border border-[#242426] bg-[#161617] hover:border-[#2997ff]/50 hover:bg-[#1c1c1e] transition-all text-xs text-[#ceced2]"
-                >
-                  <span className="text-[#86868b]">{link.icon}</span>
-                  <span className="font-medium text-[#2997ff]">{link.name}</span>
-                </a>
-              ))}
+              ].map((link) => {
+                const isEmail = link.name === "Email";
+                return (
+                  <a
+                    key={link.name}
+                    href={link.url}
+                    target={isEmail ? undefined : "_blank"}
+                    rel={isEmail ? undefined : "noopener noreferrer"}
+                    className={
+                      isEmail
+                        ? "email-silver-shine flex items-center gap-2.5 p-3 rounded-lg text-xs"
+                        : "flex items-center gap-2.5 p-3 rounded-lg border border-[#242426] bg-[#161617] hover:border-[#2997ff]/50 hover:bg-[#1c1c1e] transition-all text-xs text-[#ceced2]"
+                    }
+                  >
+                    <span className={isEmail ? "text-[#f1f5f9]" : "text-[#86868b]"}>
+                      {link.icon}
+                    </span>
+                    <span className={`font-medium ${isEmail ? "text-[#f8fafc]" : "text-[#2997ff]"}`}>
+                      {link.name}
+                    </span>
+                  </a>
+                );
+              })}
             </div>
           </section>
 
