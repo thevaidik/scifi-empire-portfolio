@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { Link } from "react-router-dom";
 import {
   Github,
   Twitter,
@@ -13,9 +14,17 @@ import {
   Copy,
   Check,
   SlidersHorizontal,
-  FileText
+  FileText,
+  GitCompare,
+  Braces,
+  Send
 } from "lucide-react";
 import Toolbar from "@/components/Toolbar";
+import SelfHostedBadge from "@/components/SelfHostedBadge";
+import RoomScene from "@/components/room/RoomScene";
+import RoomModal from "@/components/room/RoomModal";
+import type { PenthouseTheme } from "@/components/room/themes";
+import type { RoomObjectId } from "@/data/portfolioData";
 
 const apps = [
   {
@@ -42,6 +51,36 @@ const apps = [
   },
 ];
 
+const developerTools = [
+  {
+    id: "diff",
+    name: "Diff Checker",
+    subtitle: "Side-by-side code difference comparison",
+    desc: "Compare syntax-highlighted code snippets with automatic language detection across Swift, TypeScript, Rust, Python, and more.",
+    path: "/tools/diff",
+    icon: <GitCompare size={18} className="text-[#2997ff]" />,
+    badge: "±",
+  },
+  {
+    id: "json",
+    name: "JSON Viewer",
+    subtitle: "Payload validation and tree inspection",
+    desc: "Format, validate, and inspect minified or unformatted JSON payloads with real-time error diagnostics and syntax highlighting.",
+    path: "/tools/json",
+    icon: <Braces size={18} className="text-[#30d158]" />,
+    badge: "{}",
+  },
+  {
+    id: "api",
+    name: "API Tester",
+    subtitle: "REST API endpoint client",
+    desc: "Test REST endpoints with custom HTTP headers, methods (GET, POST, PUT, DELETE), and payload inspection directly from the browser.",
+    path: "/tools/api",
+    icon: <Send size={18} className="text-[#ff9f0a]" />,
+    badge: "API",
+  },
+];
+
 const navSections = [
   {
     title: "Essentials",
@@ -56,6 +95,14 @@ const navSections = [
       { id: "apps", label: "NxtLAP", type: "struct" },
       { id: "apps", label: "Briefly", type: "struct" },
       { id: "nxtlap-web", label: "nxtlap.com", type: "struct" },
+    ],
+  },
+  {
+    title: "Developer Tools",
+    items: [
+      { id: "tools-diff", label: "Diff Checker", type: "struct", href: "/tools/diff" },
+      { id: "tools-json", label: "JSON Viewer", type: "struct", href: "/tools/json" },
+      { id: "tools-api", label: "API Tester", type: "struct", href: "/tools/api" },
     ],
   },
   {
@@ -97,9 +144,32 @@ struct DeveloperProfile {
     let platforms: [Platform] = [.iOS, .macOS, .visionOS]
     let openSource = ["XMPP Standards Foundation", "Monal iOS", "Prav Messenger"]
     let featuredApps = ["NxtLAP", "Briefly", "nxtlap.com"]
+    let tools = ["Diff Checker", "JSON Viewer", "API Tester"]
 }`;
 
 const Portfolio = () => {
+  const [viewMode, setViewMode] = useState<"room" | "list">("room");
+  const [theme, setTheme] = useState<PenthouseTheme>(() => {
+    try {
+      const param = new URLSearchParams(window.location.search).get("theme");
+      if (param === "artdeco" || param === "tron") return param;
+      const saved = localStorage.getItem("penthouse-theme");
+      if (saved === "artdeco" || saved === "tron") return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return "artdeco";
+  });
+  const [activeObject, setActiveObject] = useState<RoomObjectId | null>(null);
+
+  const handleChangeTheme = useCallback((next: PenthouseTheme) => {
+    setTheme(next);
+    try {
+      localStorage.setItem("penthouse-theme", next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [filterQuery, setFilterQuery] = useState("");
   const [copiedCode, setCopiedCode] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -134,11 +204,30 @@ const Portfolio = () => {
       .filter((section) => section.items.length > 0);
   }, [filterQuery]);
 
-  return (
-    <div className="min-h-screen bg-[#000000] text-[#f5f5f7] flex flex-col font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Text','SF_Pro_Icons','Inter','Helvetica_Neue',Helvetica,Arial,sans-serif]">
-      {/* Apple Developer Navigation Header */}
-      <Toolbar onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} isSidebarOpen={isSidebarOpen} />
+  if (viewMode === "room") {
+    return (
+      <>
+        <RoomScene
+          theme={theme}
+          activeObject={activeObject}
+          onChangeTheme={handleChangeTheme}
+          onSelect={setActiveObject}
+          onSwitchToList={() => setViewMode("list")}
+        />
+        <RoomModal theme={theme} activeId={activeObject} onClose={() => setActiveObject(null)} />
+      </>
+    );
+  }
 
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#07080d] text-[#f5f5f7] flex flex-col font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Text','SF_Pro_Icons','Inter','Helvetica_Neue',Helvetica,Arial,sans-serif]">
+      {/* Minimal Header (List View) */}
+      <Toolbar
+        onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        isSidebarOpen={isSidebarOpen}
+        viewMode={viewMode}
+        onChangeViewMode={setViewMode}
+      />
       {/* Main Container */}
       <div className="flex-1 flex max-w-[1400px] w-full mx-auto relative">
         {/* Sticky Left Navigator Sidebar */}
@@ -174,26 +263,41 @@ const Portfolio = () => {
                 </div>
 
                 <div className="space-y-0.5">
-                  {section.items.map((item, idx) => (
-                    <a
-                      key={idx}
-                      href={`#${item.id}`}
-                      onClick={() => setIsSidebarOpen(false)}
-                      className="flex items-center gap-1.5 px-2 py-1.5 rounded-[5px] text-[13px] text-[#ceced2] hover:text-white hover:bg-[#1c1c1e] transition-colors group"
-                    >
-                      {item.type === "struct" ? (
-                        <>
-                          <ChevronRight size={11} className="text-[#636366] group-hover:text-[#a1a1a6] flex-shrink-0" />
-                          <span className="w-[15px] h-[15px] rounded-[2px] border border-[#636366] group-hover:border-[#8e8e93] text-[9px] font-mono font-semibold text-[#86868b] group-hover:text-[#ceced2] flex items-center justify-center flex-shrink-0">
-                            S
-                          </span>
-                        </>
-                      ) : (
-                        <FileText size={13} className="text-[#86868b] group-hover:text-[#a1a1a6] flex-shrink-0 ml-3.5" />
-                      )}
-                      <span className="truncate">{item.label}</span>
-                    </a>
-                  ))}
+                  {section.items.map((item, idx) =>
+                    item.href ? (
+                      <Link
+                        key={idx}
+                        to={item.href}
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="flex items-center gap-1.5 px-2 py-1.5 rounded-[5px] text-[13px] text-[#ceced2] hover:text-white hover:bg-[#1c1c1e] transition-colors group"
+                      >
+                        <ChevronRight size={11} className="text-[#636366] group-hover:text-[#a1a1a6] flex-shrink-0" />
+                        <span className="w-[15px] h-[15px] rounded-[2px] border border-[#636366] group-hover:border-[#8e8e93] text-[9px] font-mono font-semibold text-[#86868b] group-hover:text-[#ceced2] flex items-center justify-center flex-shrink-0">
+                          S
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    ) : (
+                      <a
+                        key={idx}
+                        href={`#${item.id}`}
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="flex items-center gap-1.5 px-2 py-1.5 rounded-[5px] text-[13px] text-[#ceced2] hover:text-white hover:bg-[#1c1c1e] transition-colors group"
+                      >
+                        {item.type === "struct" ? (
+                          <>
+                            <ChevronRight size={11} className="text-[#636366] group-hover:text-[#a1a1a6] flex-shrink-0" />
+                            <span className="w-[15px] h-[15px] rounded-[2px] border border-[#636366] group-hover:border-[#8e8e93] text-[9px] font-mono font-semibold text-[#86868b] group-hover:text-[#ceced2] flex items-center justify-center flex-shrink-0">
+                              S
+                            </span>
+                          </>
+                        ) : (
+                          <FileText size={13} className="text-[#86868b] group-hover:text-[#a1a1a6] flex-shrink-0 ml-3.5" />
+                        )}
+                        <span className="truncate">{item.label}</span>
+                      </a>
+                    )
+                  )}
                 </div>
               </div>
             ))}
@@ -294,12 +398,6 @@ const Portfolio = () => {
             {/* Contact Badges */}
             <div className="flex items-center gap-3 mt-6 flex-wrap text-xs">
               <a
-                href="mailto:founders@nxtlap.com"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#1c1c1e] border border-[#2c2c2e] text-[#ceced2] hover:text-[#2997ff] hover:border-[#2997ff]/40 transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 text-[#86868b]" /> founders@nxtlap.com
-              </a>
-              <a
                 href="mailto:vaidik50000@gmail.com"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#1c1c1e] border border-[#2c2c2e] text-[#ceced2] hover:text-[#2997ff] hover:border-[#2997ff]/40 transition-colors"
               >
@@ -397,6 +495,7 @@ const Portfolio = () => {
                     {"    "}<span className="swift-kw">let</span> <span className="swift-prop">platforms</span>: [<span className="swift-type">Platform</span>] = [.<span className="swift-prop">iOS</span>, .<span className="swift-prop">macOS</span>, .<span className="swift-prop">visionOS</span>]{"\n"}
                     {"    "}<span className="swift-kw">let</span> <span className="swift-prop">openSource</span> = [<span className="swift-str">"XMPP Standards Foundation"</span>, <span className="swift-str">"Monal iOS"</span>, <span className="swift-str">"Prav Messenger"</span>]{"\n"}
                     {"    "}<span className="swift-kw">let</span> <span className="swift-prop">featuredApps</span> = [<span className="swift-str">"NxtLAP"</span>, <span className="swift-str">"Briefly"</span>, <span className="swift-str">"nxtlap.com"</span>]{"\n"}
+                    {"    "}<span className="swift-kw">let</span> <span className="swift-prop">tools</span> = [<span className="swift-str">"Diff Checker"</span>, <span className="swift-str">"JSON Viewer"</span>, <span className="swift-str">"API Tester"</span>]{"\n"}
                     &#125;
                   </code>
                 </pre>
@@ -501,6 +600,42 @@ const Portfolio = () => {
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Developer Tools */}
+            <div id="tools" className="mb-12 scroll-mt-28">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-lg font-semibold text-white">
+                  Developer Tools
+                </h3>
+                <span className="text-xs text-[#86868b] font-mono">Web Utilities</span>
+              </div>
+
+              <div className="divide-y divide-[#1f1f21] border-y border-[#1f1f21]">
+                {developerTools.map((tool) => (
+                  <div key={tool.id} className="doc-topic-row flex items-start gap-3.5 py-4">
+                    <div className="w-10 h-10 rounded-[10px] bg-[#1c1c1e] border border-[#2c2c2e] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                      {tool.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <Link
+                          to={tool.path}
+                          className="text-[15px] font-semibold text-[#2997ff] hover:underline inline-flex items-center gap-1.5"
+                        >
+                          <span>{tool.name}</span>
+                          <ChevronRight size={13} className="text-[#86868b]" />
+                        </Link>
+                        <span className="text-xs font-mono text-[#86868b] px-2 py-0.5 rounded bg-[#1c1c1e] border border-[#2c2c2e]">
+                          {tool.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs font-medium text-[#86868b] mt-0.5">{tool.subtitle}</p>
+                      <p className="text-[13px] text-[#ceced2] mt-1 leading-relaxed">{tool.desc}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -824,6 +959,9 @@ const Portfolio = () => {
           </footer>
         </main>
       </div>
+
+      {/* Self-Hosted Infrastructure Corner Disclaimer (List View only; Room Mode shows it on the suspended Gallery Frame) */}
+      <SelfHostedBadge />
     </div>
   );
 };

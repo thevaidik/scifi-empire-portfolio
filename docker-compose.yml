@@ -1,0 +1,8 @@
+services:
+  portfolio:
+    build: .
+    image: vaidik-portfolio:latest
+    container_name: vaidik-portfolio
+    restart: unless-stopped
+    ports:
+      - "8084:80"

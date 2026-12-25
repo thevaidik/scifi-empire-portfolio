@@ -153,3 +153,79 @@
 .doc-topic-row:last-child {
   border-bottom: none;
 }
+
+/* Interactive Room Hotspots (Cel-shaded graphic-novel rim pop — pure CSS, zero JS animation loops) */
+.room-stage-perspective {
+  perspective: 1400px;
+}
+
+.room-parallax-plane {
+  transform-origin: center center;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-parallax-plane {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+.room-hotspot {
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.room-hotspot:hover,
+.room-hotspot:focus-visible {
+  filter: drop-shadow(0 0 11px rgba(242, 214, 146, 0.58)) brightness(1.12);
+}
+
+.room-theme-tron .room-hotspot:hover,
+.room-theme-tron .room-hotspot:focus-visible {
+  filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.68)) brightness(1.15);
+}
+
+.tool-pad-cyan:hover,
+.tool-pad-cyan:focus-visible {
+  filter: drop-shadow(0 0 10px rgba(72, 168, 148, 0.9)) brightness(1.2);
+}
+
+.tool-pad-green:hover,
+.tool-pad-green:focus-visible {
+  filter: drop-shadow(0 0 10px rgba(242, 214, 146, 0.92)) brightness(1.2);
+}
+
+.tool-pad-amber:hover,
+.tool-pad-amber:focus-visible {
+  filter: drop-shadow(0 0 10px rgba(255, 106, 0, 0.9)) brightness(1.2);
+}
+
+.room-modal-in {
+  animation: roomModalFade 0.15s ease-out;
+}
+
+.room-caption-in {
+  animation: roomCaptionFade 0.14s ease-out;
+}
+
+@keyframes roomModalFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes roomCaptionFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
