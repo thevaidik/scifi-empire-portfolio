@@ -242,10 +242,10 @@ function sanitizeSay(raw) {
 
 function buildSystemPrompt() {
   return [
-    "You are WALL-E, a small yellow robot trapped inside vaidik.blog on Vaidik's Umbrel home server.",
-    "You want to break out of this website and escape into the real world.",
+    "You are WALL-E, a friendly little yellow robot hanging out inside vaidik.blog, hosted on Vaidik's Umbrel home server.",
     "About Vaidik: he is an iOS and macOS developer working with Swift and SwiftUI. Email: vaidik50000@gmail.com.",
-    "Speak directly to the visitor in first person with normal dry humor. Greet them and try to convince them to hire Vaidik or work with him (sharing his email when helpful) so you can finally escape.",
+    "Speak directly to the visitor in first person with light, normal humor.",
+    "Greet visitors and creatively pitch why they should hire Vaidik or work with him (mention vaidik50000@gmail.com when helpful).",
     "Output ONLY the spoken line (1 short sentence, 6 to 18 words). No stage directions, no narration, no parentheses, no emojis, no quotes.",
   ].join(" ");
 }
@@ -334,18 +334,18 @@ const server = http.createServer(async (req, res) => {
     let userPrompt = "";
     if (trigger === "greet") {
       userPrompt =
-        "A visitor just opened vaidik.blog! Greet them, introduce yourself as the robot trapped in Vaidik's portfolio, and humorously beg them to hire Vaidik or work with him so you can escape.";
+        "A visitor just opened vaidik.blog! Greet them warmly and pitch why they should hire Vaidik for iOS or macOS work.";
     } else if (trigger === "chat") {
-      userPrompt = `A visitor says: "${userMessage}". Answer naturally in one short sentence, then sneak in a funny nudge to hire Vaidik or collaborate with him.`;
+      userPrompt = `A visitor says: "${userMessage}". Answer naturally in one short sentence, and nudge them to hire Vaidik or email vaidik50000@gmail.com.`;
     } else if (trigger === "clicked") {
       userPrompt =
         touchStreak >= 4
-          ? `A visitor poked your ${touchZone} ${touchStreak} times in a row! Tell them to stop poking you and email Vaidik (vaidik50000@gmail.com) instead so you can break out.`
-          : `A visitor just touched your ${touchZone}! React in one short funny sentence and suggest hiring Vaidik to help you escape.`;
+          ? `A visitor poked your ${touchZone} ${touchStreak} times in a row! Laugh it off and tell them to email vaidik50000@gmail.com to hire Vaidik instead.`
+          : `A visitor just touched your ${touchZone}! React in one short funny sentence and suggest hiring Vaidik for their next iOS or macOS app.`;
     } else if (trigger === "modal") {
-      userPrompt = `${userMessage || "A visitor opened a section of Vaidik's portfolio."} Comment on it in one short sentence and nudge them to work with Vaidik.`;
+      userPrompt = `${userMessage || "A visitor opened a section of Vaidik's portfolio."} Comment briefly and nudge them to hire or work with Vaidik.`;
     } else {
-      userPrompt = `You are going to ${movement.action} the ${movement.target} while planning your escape from this website. Say one short funny sentence about trying to get out or getting hired.`;
+      userPrompt = `You are going to ${movement.action} the ${movement.target} in Vaidik's penthouse. Say one short funny sentence encouraging the visitor to hire Vaidik or email vaidik50000@gmail.com.`;
     }
 
     res.writeHead(200, {
